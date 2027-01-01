@@ -1,0 +1,40 @@
+<%# One bar per loan year, or per month when the loan is a year or shorter. %>
+<% period, bars = loan.years.one? ? [ "Month", loan.schedule ] : [ "Year", loan.years ] %>
+<% ticks = axis_ticks(bars.map(&:payment).max) %>
+
+<section class="card" aria-labelledby="bar-chart-heading">
+  <h2 id="bar-chart-heading">Principal and interest paid each <%= period.downcase %></h2>
+  <ul class="legend">
+    <li><i class="key principal"></i>Principal</li>
+    <li><i class="key interest"></i>Interest</li>
+  </ul>
+
+  <div class="bar-chart" role="img" aria-label="Stacked bar chart of principal and interest paid each <%= period.downcase %>. The repayment schedule below lists the same figures.">
+    <% ticks.each do |tick| %>
+      <span class="tick" style="bottom: <%= (tick / ticks.last * 100).round(2) %>%"><span><%= compact_rupees(tick) %></span></span>
+    <% end %>
+
+    <div class="bars">
+      <% bars.each do |bar| %>
+        <div class="<%= class_names("bar", flip: bar.number > bars.size / 2.0) %>">
+          <div class="stack" style="height: <%= (bar.payment / ticks.last * 100).round(2) %>%">
+            <% if bar.interest.positive? %>
+              <span class="interest" style="flex-grow: <%= (bar.interest / bar.payment * 100).round(2) %>"></span>
+            <% end %>
+            <span class="principal" style="flex-grow: <%= (bar.principal / bar.payment * 100).round(2) %>"></span>
+          </div>
+          <% if label_bar?(bar.number, bars.size) %>
+            <span class="bar-label"><%= bar.number %></span>
+          <% end %>
+          <div class="tip">
+            <strong><%= period %> <%= bar.number %></strong>
+            <span><i class="key principal"></i>Principal <b><%= rupees(bar.principal) %></b></span>
+            <span><i class="key interest"></i>Interest <b><%= rupees(bar.interest) %></b></span>
+            <span>Total <b><%= rupees(bar.payment) %></b></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  <p class="axis-title"><%= period %></p>
+</section>

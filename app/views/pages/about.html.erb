@@ -1,0 +1,24 @@
+<% content_for :title, "About Us | EMI Calculator" %>
+
+<main class="page prose" id="main">
+  <h1>About Us</h1>
+
+  <p>EMI Calculator helps you see what a loan will really cost before you take it. Enter the amount, interest rate and tenure, and you get the monthly instalment, the total interest and a full repayment schedule.</p>
+
+  <h2>What you can do here</h2>
+  <ul>
+    <li>Work out the EMI for a home, car, personal or other fixed-rate loan.</li>
+    <li>See how much of your total payment is interest.</li>
+    <li>Compare a shorter tenure with a longer one.</li>
+    <li>Check how much you'll still owe after any month or year.</li>
+    <li>Bookmark or share a calculation using its link.</li>
+  </ul>
+
+  <h2>How we calculate</h2>
+  <p>We use the standard reducing-balance formula, where interest is charged each month on the amount you still owe. The formula is shown <%= link_to "below the calculator", root_path(anchor: "method") %>.</p>
+
+  <h2>What we don't do</h2>
+  <p>This site doesn't offer loans or take loan applications. You don't need an account to use the calculator, and we never ask for bank details. Our <%= link_to "Privacy Policy", privacy_path %> explains what information is handled when you visit.</p>
+
+  <p><%= link_to "Calculate your EMI", root_path %></p>
+</main>

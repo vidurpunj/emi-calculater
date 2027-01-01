@@ -1,0 +1,33 @@
+<section class="card summary" aria-label="Result">
+  <div role="status">
+    <p class="label">Monthly EMI</p>
+    <p class="emi"><%= rupees(loan.emi) %></p>
+    <p class="label">for <%= tenure_in_words(loan.months) %></p>
+  </div>
+
+  <div class="breakdown">
+    <svg class="pie" viewBox="-102 -102 204 204" role="img" aria-label="Pie chart: principal <%= loan.principal_share %>%, interest <%= loan.interest_share %>%">
+      <% if loan.interest_share.positive? %>
+        <path class="principal" d="<%= pie_slice_path(0, loan.principal_share) %>"><title>Principal: <%= rupees(loan.amount) %> (<%= loan.principal_share %>%)</title></path>
+        <path class="interest" d="<%= pie_slice_path(loan.principal_share, 100) %>"><title>Interest: <%= rupees(loan.total_interest) %> (<%= loan.interest_share %>%)</title></path>
+      <% else %>
+        <circle class="principal" r="<%= ChartsHelper::PIE_RADIUS %>"><title>Principal: <%= rupees(loan.amount) %> (100%)</title></circle>
+      <% end %>
+    </svg>
+
+    <dl class="totals">
+      <div>
+        <dt><i class="key principal"></i>Principal</dt>
+        <dd><%= rupees(loan.amount) %> <small><%= loan.principal_share %>%</small></dd>
+      </div>
+      <div>
+        <dt><i class="key interest"></i>Total interest</dt>
+        <dd><%= rupees(loan.total_interest) %> <small><%= loan.interest_share %>%</small></dd>
+      </div>
+      <div>
+        <dt>Total payment</dt>
+        <dd><%= rupees(loan.total_payment) %></dd>
+      </div>
+    </dl>
+  </div>
+</section>

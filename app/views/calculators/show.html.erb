@@ -1,0 +1,86 @@
+<% content_for :title, "EMI Calculator: monthly loan repayments" %>
+<% content_for :head do %>
+  <meta name="description" content="Work out the monthly EMI, total interest and full repayment schedule for a home, car or personal loan.">
+<% end %>
+
+<main class="page" id="main">
+  <header class="intro">
+    <h1>Work out your loan EMI</h1>
+    <p>See your monthly instalment, the interest you'll pay, and how the loan is repaid.</p>
+  </header>
+
+  <div class="calculator">
+    <section class="card" aria-label="Loan details">
+      <nav class="presets" aria-label="Example loans">
+        <% CalculatorsHelper::LOAN_PRESETS.each do |name, loan| %>
+          <%= link_to name, root_path(loan) %>
+        <% end %>
+      </nav>
+
+      <%= form_with url: root_path, method: :get, html: { novalidate: true },
+            data: { controller: "calculator", turbo_frame: "results", turbo_action: "replace",
+                    action: "input->calculator#queue submit->calculator#cancel" } do |form| %>
+        <div class="field">
+          <%= form.label :amount, "Loan amount (₹)" %>
+          <%= form.number_field :amount, value: input_number(@loan.amount), min: 1_000, max: 1_000_000_000, step: "any",
+                inputmode: "decimal", data: { calculator_target: "number", action: "input->calculator#syncSliders" } %>
+          <input type="range" min="10000" max="10000000" step="10000" value="<%= input_number(@loan.amount) %>"
+                 aria-label="Loan amount slider" data-calculator-target="slider" data-action="input->calculator#syncNumbers">
+        </div>
+
+        <div class="field">
+          <%= form.label :rate, "Interest rate (% a year)" %>
+          <%= form.number_field :rate, value: input_number(@loan.rate), min: 0, max: 50, step: "any",
+                inputmode: "decimal", data: { calculator_target: "number", action: "input->calculator#syncSliders" } %>
+          <input type="range" min="0" max="30" step="0.1" value="<%= input_number(@loan.rate) %>"
+                 aria-label="Interest rate slider" data-calculator-target="slider" data-action="input->calculator#syncNumbers">
+        </div>
+
+        <div class="field">
+          <%= form.label :tenure, "Loan tenure" %>
+          <div class="tenure">
+            <%= form.number_field :tenure, value: input_number(@loan.tenure), min: 0, max: 480, step: "any",
+                  inputmode: "decimal", data: { calculator_target: "number tenure", action: "input->calculator#syncSliders" } %>
+            <fieldset class="units">
+              <legend class="visually-hidden">Tenure unit</legend>
+              <% Loan::UNITS.each do |unit| %>
+                <label>
+                  <%= form.radio_button :unit, unit, checked: @loan.unit == unit, data: { action: "input->calculator#convertTenure" } %>
+                  <span><%= unit.capitalize %></span>
+                </label>
+              <% end %>
+            </fieldset>
+          </div>
+          <input type="range" min="1" max="<%= @loan.unit == "months" ? 480 : 40 %>" step="1" value="<%= input_number(@loan.tenure) %>"
+                 aria-label="Loan tenure slider" data-calculator-target="slider tenureSlider" data-action="input->calculator#syncNumbers">
+        </div>
+
+        <%= form.submit "Calculate EMI", name: nil %>
+      <% end %>
+    </section>
+
+    <%= turbo_frame_tag "results" do %>
+      <% if @loan.errors.any? %>
+        <section class="card errors" role="alert">
+          <h2>Check the loan details</h2>
+          <ul>
+            <% @loan.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </section>
+      <% else %>
+        <%= render "summary", loan: @loan %>
+        <%= render "bar_chart", loan: @loan %>
+        <%= render "schedule", loan: @loan %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <section class="method" id="method">
+    <h2>How the EMI is worked out</h2>
+    <p class="formula">EMI = P × r × (1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1)</p>
+    <p>P is the loan amount, r is the yearly rate divided by 12, and n is the number of monthly instalments. Interest is charged on the balance still owed, so early instalments are mostly interest and later ones mostly principal.</p>
+    <p>Figures are rounded to the nearest rupee and leave out processing fees, insurance and taxes. Your lender's numbers may differ slightly.</p>
+  </section>
+</main>

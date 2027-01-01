@@ -1,0 +1,57 @@
+<% content_for :title, "Contact Us | EMI Calculator" %>
+
+<main class="page prose" id="main">
+  <h1>Contact Us</h1>
+
+  <% if notice %>
+    <div class="card notice" role="status">
+      <h2><%= notice %></h2>
+      <p>If it needs an answer, we'll reply to the email address you gave.</p>
+      <p><%= link_to "Back to the calculator", root_path %> or <%= link_to "ask another question", contact_path %></p>
+    </div>
+  <% else %>
+    <p>Have a question, correction or suggestion about the calculator? Send it here.</p>
+
+    <% if alert || @question.errors.any? %>
+      <div class="card errors" role="alert">
+        <h2><%= alert || "Check your details" %></h2>
+        <% if @question.errors.any? %>
+          <ul>
+            <% @question.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= form_with model: @question, url: contact_path, class: "card contact-form" do |form| %>
+      <div class="field">
+        <%= form.label :full_name, "Full name" %>
+        <%= form.text_field :full_name, required: true, maxlength: 100, autocomplete: "name" %>
+      </div>
+
+      <div class="field">
+        <%= form.label :email, "Email address" %>
+        <%= form.email_field :email, required: true, maxlength: 254, autocomplete: "email" %>
+      </div>
+
+      <div class="field">
+        <%= form.label :message, "Your question" %>
+        <%= form.text_area :message, required: true, maxlength: 5_000, rows: 6, aria: { describedby: "message-hint" } %>
+        <p class="label" id="message-hint">Please don't include account numbers, passwords, OTPs or identity documents.</p>
+      </div>
+
+      <%= form.submit "Send question" %>
+    <% end %>
+
+    <p class="label">We store these details so we can answer you. See our <%= link_to "Privacy Policy", privacy_path %>.</p>
+
+    <% if contact_email %>
+      <p>You can also email us at <%= mail_to contact_email %>.</p>
+    <% end %>
+  <% end %>
+
+  <h2>Questions about your own loan</h2>
+  <p>We can't see or change any loan. For your balance, payments or an application, contact your bank or lender directly.</p>
+</main>

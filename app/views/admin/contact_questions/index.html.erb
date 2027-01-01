@@ -1,0 +1,36 @@
+<% content_for :title, "Contact questions | Admin" %>
+<% content_for :head do %>
+  <meta name="robots" content="noindex">
+<% end %>
+
+<main class="page" id="main">
+  <header class="intro">
+    <h1>Contact questions</h1>
+    <p><%= pluralize(number_with_delimiter(@total), "question") %>, newest first</p>
+  </header>
+
+  <% if @questions.any? %>
+    <ol class="questions">
+      <% @questions.each do |question| %>
+        <li class="card">
+          <h2><%= question.full_name %></h2>
+          <p class="label">
+            <%= mail_to question.email %> ·
+            <%= time_tag question.created_at, question.created_at.strftime("%-d %b %Y, %H:%M %Z") %>
+          </p>
+          <p class="message"><%= question.message %></p>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="card">No questions yet. Messages sent from the <%= link_to "Contact Us", contact_path %> page will appear here.</p>
+  <% end %>
+
+  <% if @last_page > 1 %>
+    <nav class="pagination" aria-label="Pages">
+      <%= link_to "Newer", admin_contact_questions_path(page: @page - 1), rel: "prev" if @page > 1 %>
+      <span>Page <%= @page %> of <%= @last_page %></span>
+      <%= link_to "Older", admin_contact_questions_path(page: @page + 1), rel: "next" if @page < @last_page %>
+    </nav>
+  <% end %>
+</main>

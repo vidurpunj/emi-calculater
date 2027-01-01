@@ -1,0 +1,40 @@
+<section class="card schedule" aria-labelledby="schedule-heading">
+  <h2 id="schedule-heading">Repayment schedule</h2>
+  <p class="label">Select a year to see its monthly instalments.</p>
+
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="schedule-heading">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Period</th>
+          <th scope="col">Principal</th>
+          <th scope="col">Interest</th>
+          <th scope="col">Total paid</th>
+          <th scope="col">Balance</th>
+        </tr>
+      </thead>
+      <% loan.years.each do |year| %>
+        <tbody data-controller="disclosure">
+          <tr class="year">
+            <th scope="row">
+              <button type="button" aria-expanded="false" data-disclosure-target="button" data-action="disclosure#toggle">Year <%= year.number %></button>
+            </th>
+            <td><%= rupees(year.principal) %></td>
+            <td><%= rupees(year.interest) %></td>
+            <td><%= rupees(year.payment) %></td>
+            <td><%= rupees(year.balance) %></td>
+          </tr>
+          <% year.installments.each do |installment| %>
+            <tr hidden data-disclosure-target="row">
+              <th scope="row">Month <%= installment.number %></th>
+              <td><%= rupees(installment.principal) %></td>
+              <td><%= rupees(installment.interest) %></td>
+              <td><%= rupees(loan.emi) %></td>
+              <td><%= rupees(installment.balance) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      <% end %>
+    </table>
+  </div>
+</section>
