@@ -1,12 +1,13 @@
-<% content_for :title, "EMI Calculator: monthly loan repayments" %>
+<% content_for :title, "EMI Calculator: Home, Car & Personal Loan EMI" %>
 <% content_for :head do %>
-  <meta name="description" content="Work out the monthly EMI, total interest and full repayment schedule for a home, car or personal loan.">
+  <meta name="description" content="Free loan EMI calculator for India. Work out the monthly EMI, total interest and amortization schedule for a home loan, car loan or personal loan.">
+  <meta name="keywords" content="EMI calculator, loan EMI calculator, home loan EMI calculator, car loan EMI calculator, personal loan EMI calculator, loan interest calculator, loan repayment schedule, amortization schedule, EMI formula">
 <% end %>
 
 <main class="page" id="main">
   <header class="intro">
-    <h1>Work out your loan EMI</h1>
-    <p>See your monthly instalment, the interest you'll pay, and how the loan is repaid.</p>
+    <h1>Loan EMI Calculator</h1>
+    <p>Work out the EMI on a home, car or personal loan. See your monthly instalment, the interest you'll pay, and how the loan is repaid.</p>
   </header>
 
   <div class="calculator">
@@ -77,8 +78,18 @@
     <% end %>
   </div>
 
+  <section class="method" id="loan-types">
+    <h2>Home loan, car loan and personal loan EMI</h2>
+    <p>An EMI (equated monthly instalment) is the fixed amount you pay each month until a loan is cleared. These examples show how the loan amount, interest rate and tenure change it.</p>
+    <% CalculatorsHelper::LOAN_PRESETS.each do |name, terms| %>
+      <% example = Loan.new(terms) %>
+      <h3><%= name %> EMI calculator</h3>
+      <p>A <%= name.downcase %> of <%= rupees(example.amount) %> at <%= input_number(example.rate) %>% a year for <%= tenure_in_words(example.months) %> has an EMI of <%= rupees(example.emi) %> and total interest of <%= rupees(example.total_interest) %>.</p>
+    <% end %>
+  </section>
+
   <section class="method" id="method">
-    <h2>How the EMI is worked out</h2>
+    <h2>EMI formula: how the EMI is worked out</h2>
     <p class="formula">EMI = P × r × (1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1)</p>
     <p>P is the loan amount, r is the yearly rate divided by 12, and n is the number of monthly instalments. Interest is charged on the balance still owed, so early instalments are mostly interest and later ones mostly principal.</p>
     <p>Figures are rounded to the nearest rupee and leave out processing fees, insurance and taxes. Your lender's numbers may differ slightly.</p>
